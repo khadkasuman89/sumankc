@@ -1,0 +1,117 @@
+import { useEffect, useRef, useState } from "react";
+import { HardHat, Send, X } from "lucide-react";
+import ReactMarkdown from "react-markdown";
+import { askAboutSuman } from "@/lib/chat/chat.functions";
+
+type Msg = { role: "user" | "assistant"; content: string };
+const greeting: Msg = {
+  role: "assistant",
+  content: "Namaste! Ask me anything about Er. Suman Khadka — his work, education, research or how to contact him.",
+};
+
+export function SiteChat() {
+  const [open, setOpen] = useState(false);
+  const [msgs, setMsgs] = useState<Msg[]>([greeting]);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: "end" });
+    if (open && !busy) inputRef.current?.focus();
+  }, [msgs, open, busy]);
+
+  const send = async () => {
+    const q = text.trim();
+    if (!q || busy) return;
+    const next = [...msgs, { role: "user" as const, content: q }];
+    setMsgs(next);
+    setText("");
+    setBusy(true);
+    try {
+      const { reply } = await askAboutSuman({ data: { messages: next.slice(1).slice(-20) } });
+      setMsgs((m) => [...m, { role: "assistant", content: reply }]);
+    } catch {
+      setMsgs((m) => [...m, { role: "assistant", content: "Sorry, something went wrong. Please try again." }]);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <button
+        onClick={() => setOpen((v) => !v)}
+        aria-label={open ? "Close assistant" : "Ask about Suman"}
+        className="fixed bottom-5 left-5 z-50 grid h-12 w-12 place-items-center rounded-full bg-gradient-primary text-primary-foreground shadow-elegant transition-transform hover:scale-110"
+      >
+        {open ? <X className="h-6 w-6" /> : <HardHat className="h-6 w-6" />}
+      </button>
+      {open && (
+        <div
+          role="dialog"
+          aria-label="Ask about Suman"
+          className="fixed bottom-20 left-3 right-3 z-50 flex h-[70vh] max-h-[560px] flex-col border border-border bg-card shadow-elegant sm:left-5 sm:right-auto sm:w-96"
+        >
+          <div className="flex items-center gap-3 border-b border-border p-3">
+            <div className="grid h-9 w-9 place-items-center rounded-full bg-gradient-primary text-primary-foreground">
+              <HardHat className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="text-sm font-semibold">Ask about Suman</div>
+              <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">AI assistant · EN / नेपाली</div>
+            </div>
+          </div>
+          <div className="flex-1 space-y-3 overflow-y-auto p-3 text-sm">
+            {msgs.map((m, i) =>
+              m.role === "user" ? (
+                <div key={i} className="ml-auto w-fit max-w-[85%] rounded-lg bg-primary px-3 py-2 text-primary-foreground">
+                  {m.content}
+                </div>
+              ) : (
+                <div key={i} className="prose prose-sm max-w-none text-foreground dark:prose-invert">
+                  <ReactMarkdown>{m.content}</ReactMarkdown>
+                </div>
+              ),
+            )}
+            {busy && <div className="animate-pulse text-muted-foreground">Typing…</div>}
+            <div ref={endRef} />
+          </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void send();
+            }}
+            className="flex items-end gap-2 border-t border-border p-2"
+          >
+            <textarea
+              ref={inputRef}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  void send();
+                }
+              }}
+              rows={1}
+              maxLength={2000}
+              placeholder="Type your question…"
+              aria-label="Your question"
+              className="max-h-28 flex-1 resize-none rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
+            />
+            <button
+              type="submit"
+              disabled={busy || !text.trim()}
+              aria-label="Send"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground disabled:opacity-50"
+            >
+              <Send className="h-4 w-4" />
+            </button>
+          </form>
+        </div>
+      )}
+    </>
+  );
+}

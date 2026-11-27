@@ -12,6 +12,7 @@ import { Gallery } from "@/components/portfolio/gallery";
 import { Contact } from "@/components/portfolio/contact";
 import { Footer } from "@/components/portfolio/footer";
 import { FloatingActions } from "@/components/portfolio/floating-actions";
+import { SiteChat } from "@/components/portfolio/site-chat";
 import { SelectedWorks } from "@/components/portfolio/selected-works";
 import { LanguageProvider } from "@/lib/i18n";
 
@@ -104,6 +105,7 @@ function Index() {
         </main>
         <Footer />
         <FloatingActions />
+        <SiteChat />
         <Toaster richColors position="top-right" />
       </div>
     </LanguageProvider>
