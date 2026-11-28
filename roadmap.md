@@ -10,3 +10,4 @@
 - [x] Remove the top CV action and place Education after About
 - [x] Verify navigation and social links on phone and desktop
 - [x] Add a scannable website QR code to the Contact section
+- [x] Restore the single chatbot conversation from browser storage and verify New chat clears it

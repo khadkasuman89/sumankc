@@ -1,17 +1,37 @@
 import { useEffect, useRef, useState } from "react";
-import { HardHat, Send, X } from "lucide-react";
+import { HardHat, RotateCcw, Send, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { askAboutSuman } from "@/lib/chat/chat.functions";
+import { Button } from "@/components/ui/button";
+import { CHAT_HISTORY_KEY, readHistory, writeHistory, type ChatMessage } from "@/lib/chat/chat-history";
 
-type Msg = { role: "user" | "assistant"; content: string };
+type Msg = ChatMessage;
 const greeting: Msg = {
   role: "assistant",
   content: "Namaste! Ask me anything about Er. Suman Khadka — his work, education, research or how to contact him.",
 };
 
+function loadMessages(): Msg[] {
+  if (typeof window === "undefined") return [greeting];
+  try {
+    return readHistory(window.localStorage.getItem(CHAT_HISTORY_KEY)) ?? [greeting];
+  } catch {
+    return [greeting];
+  }
+}
+
+function saveMessages(messages: Msg[]): void {
+  try {
+    writeHistory(messages, window.localStorage);
+  } catch {
+    // Some browsers deny access to localStorage entirely.
+  }
+}
+
 export function SiteChat() {
   const [open, setOpen] = useState(false);
-  const [msgs, setMsgs] = useState<Msg[]>([greeting]);
+  // The closed chat renders identically during SSR and hydration.
+  const [msgs, setMsgs] = useState<Msg[]>(loadMessages);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -26,14 +46,23 @@ export function SiteChat() {
     const q = text.trim();
     if (!q || busy) return;
     const next = [...msgs, { role: "user" as const, content: q }];
-    setMsgs(next);
+    setMsgs(() => { saveMessages(next); return next; });
     setText("");
     setBusy(true);
     try {
-      const { reply } = await askAboutSuman({ data: { messages: next.slice(1).slice(-20) } });
-      setMsgs((m) => [...m, { role: "assistant", content: reply }]);
+      const history = next.filter((m) => !(m.role === "assistant" && m.content === greeting.content));
+      const { reply } = await askAboutSuman({ data: { messages: history.slice(-20) } });
+      setMsgs((m) => {
+        const updated: Msg[] = [...m, { role: "assistant", content: reply }];
+        saveMessages(updated);
+        return updated;
+      });
     } catch {
-      setMsgs((m) => [...m, { role: "assistant", content: "Sorry, something went wrong. Please try again." }]);
+      setMsgs((m) => {
+        const updated: Msg[] = [...m, { role: "assistant", content: "Sorry, something went wrong. Please try again." }];
+        saveMessages(updated);
+        return updated;
+      });
     } finally {
       setBusy(false);
     }
@@ -58,10 +87,27 @@ export function SiteChat() {
             <div className="grid h-9 w-9 place-items-center rounded-full bg-gradient-primary text-primary-foreground">
               <HardHat className="h-5 w-5" />
             </div>
-            <div>
+            <div className="min-w-0 flex-1">
               <div className="text-sm font-semibold">Ask about Suman</div>
               <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">AI assistant · EN / नेपाली</div>
             </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="shrink-0"
+              aria-label="New chat"
+              title="New chat"
+              disabled={busy}
+              onClick={() => {
+                try { window.localStorage.removeItem(CHAT_HISTORY_KEY); } catch { /* Storage may be disabled. */ }
+                setMsgs([greeting]);
+                setText("");
+                inputRef.current?.focus();
+              }}
+            >
+              <RotateCcw />
+            </Button>
           </div>
           <div className="flex-1 space-y-3 overflow-y-auto p-3 text-sm">
             {msgs.map((m, i) =>
