@@ -11,6 +11,12 @@ const greeting: Msg = {
   content: "Namaste! Ask me anything about Er. Suman Khadka — his work, education, research or how to contact him.",
 };
 
+const FAILURE_REPLIES = new Set([
+  "Sorry, something went wrong. Please try again.",
+  "Sorry, the assistant is unavailable right now. Please use the contact form.",
+  "Too many questions right now — please try again in a moment.",
+]);
+
 function loadMessages(): Msg[] {
   if (typeof window === "undefined") return [greeting];
   try {
@@ -42,12 +48,8 @@ export function SiteChat() {
     if (open && !busy) inputRef.current?.focus();
   }, [msgs, open, busy]);
 
-  const send = async () => {
-    const q = text.trim();
-    if (!q || busy) return;
-    const next = [...msgs, { role: "user" as const, content: q }];
+  const ask = async (next: Msg[]) => {
     setMsgs(() => { saveMessages(next); return next; });
-    setText("");
     setBusy(true);
     try {
       const history = next.filter((m) => !(m.role === "assistant" && m.content === greeting.content));
@@ -66,6 +68,19 @@ export function SiteChat() {
     } finally {
       setBusy(false);
     }
+  };
+
+  const send = async () => {
+    const q = text.trim();
+    if (!q || busy) return;
+    setText("");
+    await ask([...msgs, { role: "user" as const, content: q }]);
+  };
+
+  const failed = FAILURE_REPLIES.has(msgs[msgs.length - 1]?.content ?? "");
+  const retry = () => {
+    if (busy || !failed) return;
+    void ask(msgs.slice(0, -1));
   };
 
   return (
@@ -120,6 +135,11 @@ export function SiteChat() {
                   <ReactMarkdown>{m.content}</ReactMarkdown>
                 </div>
               ),
+            )}
+            {failed && !busy && (
+              <Button type="button" variant="outline" size="sm" onClick={retry}>
+                <RotateCcw /> Try again
+              </Button>
             )}
             {busy && <div className="animate-pulse text-muted-foreground">Typing…</div>}
             <div ref={endRef} />
