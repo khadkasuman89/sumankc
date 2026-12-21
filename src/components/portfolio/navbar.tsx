@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "./theme-toggle";
@@ -14,13 +15,14 @@ export function Navbar() {
   const { t } = useI18n();
 
   const links = [
-    { href: "#home", label: t.nav.home },
-    { href: "#about", label: t.nav.about },
-    { href: "#education", label: t.nav.education },
-    { href: "#experience", label: t.nav.experience },
-    { href: "#personal", label: t.nav.gallery },
-    { href: "#research", label: t.nav.research },
-    { href: "#contact", label: t.nav.contact },
+    { href: "/#home", label: t.nav.home },
+    { href: "/#about", label: t.nav.about },
+    { href: "/#education", label: t.nav.education },
+    { href: "/#experience", label: t.nav.experience },
+    { href: "/#personal", label: t.nav.gallery },
+    { href: "/#research", label: t.nav.research },
+    { href: "/tools", label: t.nav.tools },
+    { href: "/#contact", label: t.nav.contact },
   ];
 
   useEffect(() => {
@@ -44,16 +46,16 @@ export function Navbar() {
       </div>
 
       <nav aria-label="Primary" className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-        <a href="#home" className="shrink-0 font-display text-xl font-semibold tracking-tight text-foreground">
+        <a href="/#home" className="shrink-0 font-display text-xl font-semibold tracking-tight text-foreground">
           Suman <span className="text-primary">Khadka</span>
         </a>
 
         <ul className="hidden items-center xl:flex">
           {links.map((l) => (
             <li key={l.href}>
-              <a href={l.href} className="px-2.5 py-2 font-nav text-sm font-bold text-foreground transition-colors hover:text-primary">
+              {l.href === "/tools" ? <Link to="/tools" activeProps={{ className: "text-primary" }} className="px-2 py-2 font-nav text-sm font-bold text-foreground transition-colors hover:text-primary">{l.label}</Link> : <a href={l.href} className="px-2 py-2 font-nav text-sm font-bold text-foreground transition-colors hover:text-primary">
                 {l.label}
-              </a>
+              </a>}
             </li>
           ))}
         </ul>
@@ -81,9 +83,9 @@ export function Navbar() {
           <ul className="mx-auto flex max-w-7xl flex-col px-4 py-3">
             {links.map((l) => (
               <li key={l.href}>
-                <a href={l.href} onClick={() => setOpen(false)} className="block px-3 py-3 font-nav text-base font-bold text-foreground hover:bg-muted">
+                {l.href === "/tools" ? <Link to="/tools" onClick={() => setOpen(false)} className="block px-3 py-3 font-nav text-base font-bold text-foreground hover:bg-muted">{l.label}</Link> : <a href={l.href} onClick={() => setOpen(false)} className="block px-3 py-3 font-nav text-base font-bold text-foreground hover:bg-muted">
                   {l.label}
-                </a>
+                </a>}
               </li>
             ))}
           </ul>

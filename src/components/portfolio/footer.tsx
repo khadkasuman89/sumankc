@@ -1,15 +1,17 @@
 import cv from "@/assets/suman-cv.pdf";
 import { useI18n } from "@/lib/i18n";
+import { Link } from "@tanstack/react-router";
 
 export function Footer() {
   const { t } = useI18n();
   const links = [
-    { href: "#about", label: t.nav.about },
-    { href: "#education", label: t.nav.education },
-    { href: "#experience", label: t.nav.experience },
-    { href: "#research", label: t.nav.research },
+    { href: "/#about", label: t.nav.about },
+    { href: "/#education", label: t.nav.education },
+    { href: "/#experience", label: t.nav.experience },
+    { href: "/#research", label: t.nav.research },
+    { href: "/tools", label: t.nav.tools },
     { href: cv, label: "CV", download: true },
-    { href: "#contact", label: t.nav.contact },
+    { href: "/#contact", label: t.nav.contact },
   ];
   return (
     <footer className="border-t border-border bg-navy-deep text-paper">
@@ -22,9 +24,9 @@ export function Footer() {
           <ul className="flex flex-wrap gap-x-6 gap-y-3 md:justify-end">
             {links.map((l) => (
               <li key={l.label}>
-                <a href={l.href} {...(l.download ? { download: true } : {})} className="text-sm text-paper/80 hover:text-paper">
+                {l.href === "/tools" ? <Link to="/tools" className="text-sm text-paper/80 hover:text-paper">{l.label}</Link> : <a href={l.href} {...(l.download ? { download: true } : {})} className="text-sm text-paper/80 hover:text-paper">
                   {l.label}
-                </a>
+                </a>}
               </li>
             ))}
           </ul>

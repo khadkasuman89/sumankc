@@ -11,3 +11,5 @@
 - [x] Verify navigation and social links on phone and desktop
 - [x] Add a scannable website QR code to the Contact section
 - [x] Restore the single chatbot conversation from browser storage and verify New chat clears it
+- [x] Add a Tools tab with B.S.–A.D. date conversion and Romanized Nepali conversion
+- [x] Verify both converters and mobile navigation
