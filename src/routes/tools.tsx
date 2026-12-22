@@ -3,10 +3,12 @@ import { Navbar } from "@/components/portfolio/navbar";
 import { Footer } from "@/components/portfolio/footer";
 import { DateTool } from "@/components/tools/date-tool";
 import { UnicodeTool } from "@/components/tools/unicode-tool";
+import { LandTool } from "@/components/tools/land-tool";
+import { EngineeringTool } from "@/components/tools/engineering-tool";
 import { LanguageProvider, useI18n } from "@/lib/i18n";
 
-const title = "Nepali Tools | B.S.–A.D. & Unicode Converter | Er. Suman Khadka";
-const description = "Convert Bikram Sambat and Gregorian dates, and Romanized Nepali into Unicode Nepali with Er. Suman Khadka’s free tools.";
+const title = "Nepali & Engineering Tools | Land, Units, Dates & Unicode | Er. Suman Khadka";
+const description = "Convert Nepal’s land units, engineering measurements, Bikram Sambat and Gregorian dates, and Romanized Nepali into Unicode with free browser-local tools.";
 
 export const Route = createFileRoute("/tools")({
   head: () => ({
@@ -34,9 +36,9 @@ function ToolsContent() {
       <div className="mb-10 border-b border-border pb-8">
         <p className="technical-label text-muted-foreground">Er. Suman Khadka</p>
         <h1 className="mt-4 font-display text-5xl font-light sm:text-6xl">{t.nav.tools}</h1>
-        <p className="mt-4 text-base text-muted-foreground">{lang === "ne" ? "मिति रूपान्तरण र नेपाली युनिकोड" : "Nepali dates & Unicode"}</p>
+        <p className="mt-4 text-base text-muted-foreground">{lang === "ne" ? "नेपाली जग्गा, इन्जिनियरिङ एकाइ, मिति र युनिकोड रूपान्तरण" : "Nepali land, engineering units, dates & Unicode"}</p>
       </div>
-      <div className="grid items-start gap-6 lg:grid-cols-2"><DateTool /><UnicodeTool /></div>
+      <div className="grid items-start gap-6 lg:grid-cols-2"><LandTool /><EngineeringTool /><DateTool /><UnicodeTool /></div>
     </div>
   </main>;
 }

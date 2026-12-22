@@ -13,3 +13,5 @@
 - [x] Restore the single chatbot conversation from browser storage and verify New chat clears it
 - [x] Add a Tools tab with B.S.–A.D. date conversion and Romanized Nepali conversion
 - [x] Verify both converters and mobile navigation
+- [x] Add Nepali land-area and engineering unit converters
+- [x] Verify conversion accuracy and phone/desktop interactions
